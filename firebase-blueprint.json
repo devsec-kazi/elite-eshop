@@ -1,0 +1,276 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Convocation garment, cap, stole, hood, complete set, custom regalia, or accessory item available to buy or rent.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "nameBn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "category": {
+          "type": "string",
+          "enum": ["gown", "cap", "hood_stole", "complete_set", "custom", "accessory"]
+        },
+        "degreeLevel": {
+          "type": "string",
+          "enum": ["bachelor", "masters", "phd", "all"]
+        },
+        "universityIds": { "type": "array" },
+        "colors": { "type": "array" },
+        "sizes": { "type": "array" },
+        "buyPrice": { "type": "number" },
+        "compareAtPrice": { "type": "number" },
+        "rentPrice": { "type": "number" },
+        "rentDeposit": { "type": "number" },
+        "rentDays": { "type": "number" },
+        "stock": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "images": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "isNewArrival": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "allowBuy": { "type": "boolean" },
+        "allowRent": { "type": "boolean" },
+        "customizable": { "type": "boolean" },
+        "descriptionEn": { "type": "string", "maxLength": 2000 },
+        "descriptionBn": { "type": "string", "maxLength": 2500 },
+        "fabricEn": { "type": "string", "maxLength": 200 },
+        "fabricBn": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "slug", "nameEn", "nameBn", "category", "degreeLevel",
+        "buyPrice", "rentPrice", "rentDeposit", "rentDays", "stock",
+        "allowBuy", "allowRent", "images", "createdAt", "updatedAt"
+      ]
+    },
+    "University": {
+      "title": "University",
+      "description": "Bangladeshi university with official convocation regalia palette.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shortCode": { "type": "string", "maxLength": 24 },
+        "nameEn": { "type": "string", "maxLength": 160 },
+        "nameBn": { "type": "string", "maxLength": 200 },
+        "primaryHex": { "type": "string", "maxLength": 12 },
+        "accentHex": { "type": "string", "maxLength": 12 },
+        "cityEn": { "type": "string", "maxLength": 80 },
+        "cityBn": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["id", "shortCode", "nameEn", "nameBn", "primaryHex", "accentHex"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Hero slider slide or promotional banner editable in admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleEn": { "type": "string", "maxLength": 160 },
+        "titleBn": { "type": "string", "maxLength": 200 },
+        "subtitleEn": { "type": "string", "maxLength": 240 },
+        "subtitleBn": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "linkUrl": { "type": "string", "maxLength": 300 },
+        "ctaLabelEn": { "type": "string", "maxLength": 40 },
+        "ctaLabelBn": { "type": "string", "maxLength": 60 },
+        "displayOrder": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "titleEn", "titleBn", "imageUrl", "linkUrl", "displayOrder", "active", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Discount coupon code for convocation purchases or rentals.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "discountType": { "type": "string", "enum": ["percent", "fixed"] },
+        "value": { "type": "number" },
+        "minSubtotal": { "type": "number" },
+        "active": { "type": "boolean" },
+        "descriptionEn": { "type": "string", "maxLength": 160 },
+        "descriptionBn": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountType", "value", "active", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Delivery charges and mobile payment merchant settings.",
+      "type": "object",
+      "properties": {
+        "dhakaDeliveryFee": { "type": "number" },
+        "outsideDhakaDeliveryFee": { "type": "number" },
+        "freeDeliveryThreshold": { "type": "number" },
+        "bkashNumber": { "type": "string", "maxLength": 32 },
+        "nagadNumber": { "type": "string", "maxLength": 32 },
+        "rocketNumber": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dhakaDeliveryFee", "outsideDhakaDeliveryFee", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer buy or rent order with payment verification and delivery info.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "division": { "type": "string", "maxLength": 60 },
+        "district": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "depositTotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "bkash", "nagad", "rocket"] },
+        "paymentTxnId": { "type": "string", "maxLength": 80 },
+        "paymentStatus": { "type": "string", "enum": ["unverified", "verified", "cod_due", "failed"] },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "preparing", "shipped", "delivered", "returned", "cancelled"] },
+        "hasRental": { "type": "boolean" },
+        "rentalEventDate": { "type": "string", "maxLength": 32 },
+        "rentalReturnDue": { "type": "string", "maxLength": 32 },
+        "depositRefundStatus": { "type": "string", "enum": ["none", "held", "refunded", "forfeited"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId", "customerName", "phone", "division", "district", "address",
+        "items", "subtotal", "deliveryFee", "depositTotal", "totalAmount",
+        "paymentMethod", "paymentStatus", "status", "hasRental", "createdAt", "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Non-PII order status projection keyed by orderId and normalized phone.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "preparing", "shipped", "delivered", "returned", "cancelled"] },
+        "paymentMethod": { "type": "string", "enum": ["cod", "bkash", "nagad", "rocket"] },
+        "paymentStatus": { "type": "string", "enum": ["unverified", "verified", "cod_due", "failed"] },
+        "totalAmount": { "type": "number" },
+        "hasRental": { "type": "boolean" },
+        "rentalReturnDue": { "type": "string", "maxLength": 32 },
+        "itemsSummary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "status", "paymentMethod", "paymentStatus", "totalAmount", "hasRental", "itemsSummary", "createdAt", "updatedAt"]
+    },
+    "BulkQuote": {
+      "title": "BulkQuote",
+      "description": "Institutional or university bulk regalia quote request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionName": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "quantity": { "type": "number" },
+        "orderMode": { "type": "string", "enum": ["buy", "rent", "both"] },
+        "eventDate": { "type": "string", "maxLength": 32 },
+        "requirements": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "quoted", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionName", "contactName", "phone", "quantity", "orderMode", "status", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Minimal non-sensitive user account summary.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Isolated customer PII (email, phone, shipping address).",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "division": { "type": "string", "maxLength": 60 },
+        "district": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized Elite Convocation store administrator.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable catalog of convocation gowns, caps, stoles, and accessories."
+    },
+    "/universities/{universityId}": {
+      "schema": { "$ref": "#/entities/University" },
+      "description": "Bangladeshi universities and official regalia color schemes."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Promotional and convocation season banners."
+    },
+    "/coupons/{couponCode}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupon definitions."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storewide delivery fees and payment wallet settings."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing shipping PII; readable only by owner or admin."
+    },
+    "/orderTracking/{trackingKey}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-PII order status lookup documents keyed by orderId and normalized phone."
+    },
+    "/bulkQuotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/BulkQuote" },
+      "description": "University and college institutional bulk order quote requests."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer public/account summary."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Isolated customer PII document."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin role assignment registry."
+    }
+  }
+}
