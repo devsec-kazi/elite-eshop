@@ -10,12 +10,16 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Eye,
+  EyeOff,
   FolderKanban,
   GraduationCap,
   Image as ImageIcon,
   Inbox,
+  KeyRound,
   Languages,
   LayoutDashboard,
+  Lock,
   LogOut,
   Menu,
   MessageSquareQuote,
@@ -31,7 +35,7 @@ import {
   X,
 } from 'lucide-react';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { changeCurrentUserPassword, db } from '../../lib/firebase';
 import { useStore } from '../../context/StoreContext';
 import { AdminModuleKey, useAdmin } from '../context/AdminContext';
 import { AdminOrder, CustomerRecord } from '../../types/store';
@@ -65,6 +69,7 @@ const NAV_ITEMS: NavItem[] = [
 export const AdminLayout: React.FC = () => {
   const { lang, toggleLang, products } = useStore();
   const {
+    firebaseUser,
     adminUser,
     adminRole,
     isDark,
@@ -72,6 +77,8 @@ export const AdminLayout: React.FC = () => {
     canAccess,
     livePendingOrders,
     toast,
+    notify,
+    recordAudit,
     signOutAdmin,
   } = useAdmin();
 
@@ -82,10 +89,71 @@ export const AdminLayout: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [pwModalOpen, setPwModalOpen] = useState(false);
+  const [currPw, setCurrPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [showPwFields, setShowPwFields] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwSaving, setPwSaving] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [cmdOrders, setCmdOrders] = useState<AdminOrder[]>([]);
   const [cmdCustomers, setCmdCustomers] = useState<CustomerRecord[]>([]);
+
+  const hasPasswordProvider = Boolean(
+    firebaseUser?.providerData?.some((p) => p.providerId === 'password')
+  );
+
+  const handleOpenChangePassword = () => {
+    setProfileOpen(false);
+    setCurrPw('');
+    setNewPw('');
+    setConfirmPw('');
+    setPwError(null);
+    setShowPwFields(false);
+    setPwModalOpen(true);
+  };
+
+  const handleSubmitChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pwSaving) return;
+    setPwError(null);
+
+    if (!currPw) {
+      setPwError('Enter your current password.');
+      return;
+    }
+    if (newPw.length < 8) {
+      setPwError('New password must be at least 8 characters.');
+      return;
+    }
+    if (newPw !== confirmPw) {
+      setPwError('New password and confirmation do not match.');
+      return;
+    }
+
+    setPwSaving(true);
+    try {
+      await changeCurrentUserPassword(currPw, newPw);
+      recordAudit('password_change', 'admin', adminUser?.uid || 'self', 'Updated admin account password');
+      setPwModalOpen(false);
+      notify('Password updated successfully');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('wrong-password') || msg.includes('invalid-credential')) {
+        setPwError('Current password is incorrect.');
+      } else if (msg.includes('weak-password')) {
+        setPwError('Choose a stronger password (at least 8 characters).');
+      } else if (msg.includes('too-many-requests')) {
+        setPwError('Too many attempts, try again in a few minutes.');
+      } else {
+        setPwError('Could not update password. Please verify your current password.');
+      }
+    } finally {
+      setPwSaving(false);
+    }
+  };
 
   const visibleNav = useMemo(
     () => NAV_ITEMS.filter((item) => canAccess(item.key)),
@@ -402,6 +470,14 @@ export const AdminLayout: React.FC = () => {
                     </Link>
                     <button
                       type="button"
+                      onClick={handleOpenChangePassword}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[#f7f8fc] dark:hover:bg-white/5"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                      <span>Change password</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => void signOutAdmin()}
                       className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                     >
@@ -668,6 +744,137 @@ export const AdminLayout: React.FC = () => {
                     </div>
                   )}
                 </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* Change Password Modal */}
+        <AnimatePresence>
+          {pwModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 no-print">
+              <div
+                onClick={() => setPwModalOpen(false)}
+                className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+              />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.16 }}
+                className="relative w-full max-w-md bg-white dark:bg-[#0b1630] border border-black/10 dark:border-white/15 rounded-[20px] shadow-2xl overflow-hidden"
+              >
+                <div className="flex items-center justify-between px-6 py-4 border-b border-black/10 dark:border-white/10">
+                  <h2 className="font-serif text-lg font-bold text-[#0b1630] dark:text-white">
+                    Change Password
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setPwModalOpen(false)}
+                    className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {!hasPasswordProvider ? (
+                  <div className="p-6 space-y-4 text-sm text-slate-600 dark:text-slate-300">
+                    <p>
+                      This session uses Google Sign-In ({adminUser?.email}). Password changes for
+                      Google-authenticated accounts are managed in your Google Account security
+                      settings.
+                    </p>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setPwModalOpen(false)}
+                        className="px-4 py-2 rounded-xl bg-[#0b1630] text-white text-xs font-semibold"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmitChangePassword} className="p-6 space-y-4">
+                    {pwError && (
+                      <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300">
+                        {pwError}
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                        Current password
+                      </label>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type={showPwFields ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          required
+                          value={currPw}
+                          onChange={(e) => setCurrPw(e.target.value)}
+                          className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#f7f8fc] dark:bg-white/5 border border-black/10 dark:border-white/15 text-base sm:text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPwFields((s) => !s)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                          aria-label={showPwFields ? 'Hide passwords' : 'Show passwords'}
+                        >
+                          {showPwFields ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                        New password (8+ characters)
+                      </label>
+                      <input
+                        type={showPwFields ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        minLength={8}
+                        required
+                        value={newPw}
+                        onChange={(e) => setNewPw(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#f7f8fc] dark:bg-white/5 border border-black/10 dark:border-white/15 text-base sm:text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                        Confirm new password
+                      </label>
+                      <input
+                        type={showPwFields ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        minLength={8}
+                        required
+                        value={confirmPw}
+                        onChange={(e) => setConfirmPw(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#f7f8fc] dark:bg-white/5 border border-black/10 dark:border-white/15 text-base sm:text-sm"
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setPwModalOpen(false)}
+                        className="px-4 py-2.5 rounded-xl border border-black/10 dark:border-white/15 text-xs font-semibold"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={pwSaving}
+                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#f5d77a] text-[#05070f] text-xs font-bold disabled:opacity-50"
+                      >
+                        {pwSaving ? 'Updating...' : 'Update password'}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </motion.div>
             </div>
           )}

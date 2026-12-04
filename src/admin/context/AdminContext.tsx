@@ -8,7 +8,10 @@ import {
   onSnapshot,
   orderBy,
   query,
+  serverTimestamp,
+  setDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import { auth, db, logoutUser } from '../../lib/firebase';
 import { AdminOrder, AdminRole, AdminUser } from '../../types/store';
@@ -37,6 +40,9 @@ interface AdminContextValue {
   authChecking: boolean;
   needsOwnerBootstrap: boolean;
   refreshBootstrapStatus: () => Promise<void>;
+  recheckAuthUser: () => Promise<boolean>;
+  authErrorNotice: string | null;
+  clearAuthErrorNotice: () => void;
   inactivityNotice: string | null;
   clearInactivityNotice: () => void;
   isDark: boolean;
@@ -59,6 +65,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [needsOwnerBootstrap, setNeedsOwnerBootstrap] = useState(false);
+  const [authErrorNotice, setAuthErrorNotice] = useState<string | null>(null);
   const [inactivityNotice, setInactivityNotice] = useState<string | null>(null);
   const [livePendingOrders, setLivePendingOrders] = useState<AdminOrder[]>([]);
   const [toast, setToast] = useState<{
@@ -108,46 +115,136 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     void refreshBootstrapStatus();
   }, [refreshBootstrapStatus]);
 
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
+  const evaluateUser = useCallback(
+    async (user: User | null): Promise<boolean> => {
       setFirebaseUser(user);
       if (!user) {
         setAdminUser(null);
         setAuthChecking(false);
-        return;
+        return false;
       }
 
+      const emailLower = (user.email || '').toLowerCase();
+      const isOwnerEmail = emailLower === BUSINESS_CONFIG.adminEmail.toLowerCase();
+
       try {
+        if (isOwnerEmail) {
+          // Owner Firestore rules require email_verified == true
+          if (!user.emailVerified) {
+            setAdminUser(null);
+            setAuthChecking(false);
+            return false;
+          }
+
+          const [adminSnap, bootstrapSnap] = await Promise.all([
+            getDoc(doc(db, 'admins', user.uid)),
+            getDoc(doc(db, 'settings', 'adminBootstrap')),
+          ]);
+
+          const ownerRecord: AdminUser = {
+            uid: user.uid,
+            email: emailLower,
+            name: user.displayName || 'Store Owner',
+            role: 'owner',
+            active: true,
+          };
+
+          if (!bootstrapSnap.exists()) {
+            const batch = writeBatch(db);
+            batch.set(doc(db, 'admins', user.uid), {
+              ...ownerRecord,
+              createdAt: serverTimestamp(),
+            });
+            batch.set(doc(db, 'settings', 'adminBootstrap'), {
+              initialized: true,
+              ownerUid: user.uid,
+              createdAt: serverTimestamp(),
+            });
+            await batch.commit();
+            setNeedsOwnerBootstrap(false);
+            setAdminUser(ownerRecord);
+            return true;
+          }
+
+          if (adminSnap.exists()) {
+            const data = adminSnap.data() as AdminUser;
+            if (data.active !== false) {
+              setAdminUser(data);
+              return true;
+            }
+          } else {
+            await setDoc(doc(db, 'admins', user.uid), {
+              ...ownerRecord,
+              createdAt: serverTimestamp(),
+            });
+          }
+
+          setAdminUser(ownerRecord);
+          return true;
+        }
+
+        // Non-owner user: check admins collection or pending invite
         const snap = await getDoc(doc(db, 'admins', user.uid));
         if (snap.exists()) {
           const data = snap.data() as AdminUser;
           if (data.active !== false) {
+            if (!user.emailVerified) {
+              setAdminUser(null);
+              return false;
+            }
             setAdminUser(data);
-          } else {
-            setAdminUser(null);
+            return true;
           }
-        } else if (
-          user.email === BUSINESS_CONFIG.adminEmail &&
-          user.emailVerified
-        ) {
-          setAdminUser({
-            uid: user.uid,
-            email: user.email,
-            name: user.displayName || 'Store Owner',
-            role: 'owner',
-            active: true,
-          });
-        } else {
-          setAdminUser(null);
         }
+
+        // Check if invited via adminInvites/{email}
+        if (emailLower) {
+          try {
+            const inviteSnap = await getDoc(doc(db, 'adminInvites', emailLower));
+            if (inviteSnap.exists()) {
+              // Stay signed in on AdminLoginPage so they can verify/claim invite
+              setAdminUser(null);
+              return false;
+            }
+          } catch {
+            // Fall through to unauthorized sign-out
+          }
+        }
+
+        // Not in admins collection and not the owner email -> sign out
+        setAdminUser(null);
+        setAuthErrorNotice('This account has no admin access');
+        await logoutUser();
+        return false;
       } catch {
         setAdminUser(null);
+        return false;
       } finally {
         setAuthChecking(false);
       }
+    },
+    []
+  );
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      void evaluateUser(user);
     });
     return () => unsub();
-  }, []);
+  }, [evaluateUser]);
+
+  const recheckAuthUser = useCallback(async (): Promise<boolean> => {
+    const curr = auth.currentUser;
+    if (!curr) {
+      setFirebaseUser(null);
+      setAdminUser(null);
+      return false;
+    }
+    await curr.reload();
+    await curr.getIdToken(true);
+    const refreshed = auth.currentUser;
+    return evaluateUser(refreshed);
+  }, [evaluateUser]);
 
   // 2-hour inactivity auto logout
   useEffect(() => {
@@ -198,7 +295,6 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setLivePendingOrders(snap.docs.map((d) => d.data() as AdminOrder));
       },
       () => {
-        // Fallback silently if composite index is still building
         setLivePendingOrders([]);
       }
     );
@@ -249,6 +345,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         authChecking,
         needsOwnerBootstrap,
         refreshBootstrapStatus,
+        recheckAuthUser,
+        authErrorNotice,
+        clearAuthErrorNotice: () => setAuthErrorNotice(null),
         inactivityNotice,
         clearInactivityNotice: () => setInactivityNotice(null),
         isDark,
