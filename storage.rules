@@ -1,0 +1,63 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerEmail() {
+      return isSignedIn() &&
+        request.auth.token.email == 'eliteconvocation@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isManagerOrOwner() {
+      return isOwnerEmail() || (
+        isSignedIn() &&
+        firestore.exists(/databases/ai-studio-c55b0d54-33ed-45e2-9f52-c56b621ae1f6/documents/admins/$(request.auth.uid)) &&
+        firestore.get(/databases/ai-studio-c55b0d54-33ed-45e2-9f52-c56b621ae1f6/documents/admins/$(request.auth.uid)).data.active == true &&
+        firestore.get(/databases/ai-studio-c55b0d54-33ed-45e2-9f52-c56b621ae1f6/documents/admins/$(request.auth.uid)).data.role in ['owner', 'manager']
+      );
+    }
+
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isManagerOrOwner() &&
+        request.resource.size < 2 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    match /banners/{allPaths=**} {
+      allow read: if true;
+      allow write: if isManagerOrOwner() &&
+        request.resource.size < 2 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    match /categories/{allPaths=**} {
+      allow read: if true;
+      allow write: if isManagerOrOwner() &&
+        request.resource.size < 2 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    match /universities/{allPaths=**} {
+      allow read: if true;
+      allow write: if isManagerOrOwner() &&
+        request.resource.size < 2 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    match /branding/{allPaths=**} {
+      allow read: if true;
+      allow write: if isManagerOrOwner() &&
+        request.resource.size < 2 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

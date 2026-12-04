@@ -50,6 +50,12 @@ export const Footer: React.FC = () => {
               {link.label}
             </Link>
           ))}
+          <Link
+            to="/admin"
+            className="min-h-[44px] inline-flex items-center text-[#C59B38] hover:text-white transition-colors whitespace-nowrap"
+          >
+            Admin
+          </Link>
         </nav>
 
         <div className="flex flex-wrap items-center gap-3">

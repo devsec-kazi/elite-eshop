@@ -9,35 +9,39 @@
         "slug": { "type": "string", "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
         "nameEn": { "type": "string", "minLength": 2, "maxLength": 160 },
         "nameBn": { "type": "string", "minLength": 2, "maxLength": 200 },
-        "category": {
-          "type": "string",
-          "enum": ["gown", "cap", "hood_stole", "complete_set", "custom", "accessory"]
-        },
-        "degreeLevel": {
-          "type": "string",
-          "enum": ["bachelor", "masters", "phd", "all"]
-        },
+        "category": { "type": "string", "maxLength": 64 },
+        "degreeLevel": { "type": "string", "enum": ["bachelor", "masters", "phd", "all"] },
         "universityIds": { "type": "array" },
         "colors": { "type": "array" },
         "sizes": { "type": "array" },
+        "variants": { "type": "array" },
+        "sizeGuide": { "type": "array" },
         "buyPrice": { "type": "number" },
         "compareAtPrice": { "type": "number" },
+        "costPrice": { "type": "number" },
         "rentPrice": { "type": "number" },
         "rentDeposit": { "type": "number" },
         "rentDays": { "type": "number" },
+        "rentDurationOptions": { "type": "array" },
         "stock": { "type": "number" },
         "lowStockThreshold": { "type": "number" },
         "images": { "type": "array" },
+        "active": { "type": "boolean" },
         "featured": { "type": "boolean" },
         "isNewArrival": { "type": "boolean" },
         "isBestSeller": { "type": "boolean" },
         "allowBuy": { "type": "boolean" },
         "allowRent": { "type": "boolean" },
         "customizable": { "type": "boolean" },
-        "descriptionEn": { "type": "string", "maxLength": 2000 },
-        "descriptionBn": { "type": "string", "maxLength": 2500 },
+        "shortDescriptionEn": { "type": "string", "maxLength": 400 },
+        "shortDescriptionBn": { "type": "string", "maxLength": 500 },
+        "descriptionEn": { "type": "string", "maxLength": 3000 },
+        "descriptionBn": { "type": "string", "maxLength": 3500 },
         "fabricEn": { "type": "string", "maxLength": 200 },
         "fabricBn": { "type": "string", "maxLength": 240 },
+        "tags": { "type": "array" },
+        "metaTitle": { "type": "string", "maxLength": 160 },
+        "metaDescription": { "type": "string", "maxLength": 320 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -47,9 +51,24 @@
         "allowBuy", "allowRent", "images", "createdAt", "updatedAt"
       ]
     },
+    "Category": {
+      "title": "Category",
+      "description": "Product category or collection with bilingual label and display order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "maxLength": 120 },
+        "nameBn": { "type": "string", "maxLength": 160 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "displayOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nameEn", "nameBn", "displayOrder", "active", "updatedAt"]
+    },
     "University": {
       "title": "University",
-      "description": "Bangladeshi university with official convocation regalia palette.",
+      "description": "Bangladeshi university with official regalia palette and logo.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -58,14 +77,17 @@
         "nameBn": { "type": "string", "maxLength": 200 },
         "primaryHex": { "type": "string", "maxLength": 12 },
         "accentHex": { "type": "string", "maxLength": 12 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
         "cityEn": { "type": "string", "maxLength": 80 },
-        "cityBn": { "type": "string", "maxLength": 100 }
+        "cityBn": { "type": "string", "maxLength": 100 },
+        "displayOrder": { "type": "number" },
+        "active": { "type": "boolean" }
       },
       "required": ["id", "shortCode", "nameEn", "nameBn", "primaryHex", "accentHex"]
     },
     "Banner": {
       "title": "Banner",
-      "description": "Hero slider slide or promotional banner editable in admin.",
+      "description": "Hero slider slide with mobile and desktop images and schedule.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -74,11 +96,14 @@
         "subtitleEn": { "type": "string", "maxLength": 240 },
         "subtitleBn": { "type": "string", "maxLength": 300 },
         "imageUrl": { "type": "string", "maxLength": 500 },
+        "mobileImageUrl": { "type": "string", "maxLength": 500 },
         "linkUrl": { "type": "string", "maxLength": 300 },
         "ctaLabelEn": { "type": "string", "maxLength": 40 },
         "ctaLabelBn": { "type": "string", "maxLength": 60 },
         "displayOrder": { "type": "number" },
         "couponCode": { "type": "string", "maxLength": 32 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "endDate": { "type": "string", "maxLength": 32 },
         "active": { "type": "boolean" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -86,13 +111,19 @@
     },
     "Coupon": {
       "title": "Coupon",
-      "description": "Discount coupon code for convocation purchases or rentals.",
+      "description": "Discount coupon code with limits and category/product targeting.",
       "type": "object",
       "properties": {
         "code": { "type": "string", "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
         "discountType": { "type": "string", "enum": ["percent", "fixed"] },
         "value": { "type": "number" },
         "minSubtotal": { "type": "number" },
+        "expiresAt": { "type": "string", "maxLength": 32 },
+        "usageLimit": { "type": "number" },
+        "perCustomerLimit": { "type": "number" },
+        "usedCount": { "type": "number" },
+        "allowedCategories": { "type": "array" },
+        "allowedProductIds": { "type": "array" },
         "active": { "type": "boolean" },
         "descriptionEn": { "type": "string", "maxLength": 160 },
         "descriptionBn": { "type": "string", "maxLength": 200 },
@@ -102,22 +133,55 @@
     },
     "StoreSettings": {
       "title": "StoreSettings",
-      "description": "Delivery charges and mobile payment merchant settings.",
+      "description": "Storewide delivery fees, MFS numbers, storefront toggles, and invoice config.",
       "type": "object",
       "properties": {
+        "shopName": { "type": "string", "maxLength": 120 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "whatsapp": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 160 },
+        "addressEn": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
         "dhakaDeliveryFee": { "type": "number" },
         "outsideDhakaDeliveryFee": { "type": "number" },
         "freeDeliveryThreshold": { "type": "number" },
+        "districtOverrides": { "type": "array" },
         "bkashNumber": { "type": "string", "maxLength": 32 },
         "nagadNumber": { "type": "string", "maxLength": 32 },
         "rocketNumber": { "type": "string", "maxLength": 32 },
+        "enableCod": { "type": "boolean" },
+        "enableBkash": { "type": "boolean" },
+        "enableNagad": { "type": "boolean" },
+        "enableRocket": { "type": "boolean" },
+        "announcementEnabled": { "type": "boolean" },
+        "announcementTextEn": { "type": "string", "maxLength": 240 },
+        "announcementTextBn": { "type": "string", "maxLength": 300 },
+        "openingIntroEnabled": { "type": "boolean" },
+        "defaultLanguage": { "type": "string", "enum": ["en", "bn"] },
+        "invoiceHeader": { "type": "string", "maxLength": 240 },
+        "invoiceFooter": { "type": "string", "maxLength": 300 },
+        "invoiceTerms": { "type": "string", "maxLength": 600 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["dhakaDeliveryFee", "outsideDhakaDeliveryFee", "updatedAt"]
     },
+    "AdminBootstrap": {
+      "title": "AdminBootstrap",
+      "description": "One-time owner initialization lock sentinel.",
+      "type": "object",
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["initialized", "ownerUid", "createdAt"]
+    },
     "Order": {
       "title": "Order",
-      "description": "Customer buy or rent order with payment verification and delivery info.",
+      "description": "Customer buy or rent order with timeline, verification, and delivery details.",
       "type": "object",
       "properties": {
         "orderId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -128,6 +192,7 @@
         "district": { "type": "string", "maxLength": 60 },
         "address": { "type": "string", "minLength": 5, "maxLength": 400 },
         "notes": { "type": "string", "maxLength": 500 },
+        "internalNotes": { "type": "string", "maxLength": 1000 },
         "items": { "type": "array" },
         "subtotal": { "type": "number" },
         "deliveryFee": { "type": "number" },
@@ -143,6 +208,9 @@
         "rentalEventDate": { "type": "string", "maxLength": 32 },
         "rentalReturnDue": { "type": "string", "maxLength": 32 },
         "depositRefundStatus": { "type": "string", "enum": ["none", "held", "refunded", "forfeited"] },
+        "rentalDamaged": { "type": "boolean" },
+        "source": { "type": "string", "enum": ["web", "manual"] },
+        "timeline": { "type": "array" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -184,10 +252,81 @@
         "orderMode": { "type": "string", "enum": ["buy", "rent", "both"] },
         "eventDate": { "type": "string", "maxLength": 32 },
         "requirements": { "type": "string", "maxLength": 1500 },
-        "status": { "type": "string", "enum": ["new", "reviewed", "quoted", "closed"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "quoted", "won", "lost", "closed"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "institutionName", "contactName", "phone", "quantity", "orderMode", "status", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Admin CRM customer record with VIP/Institution tags and internal notes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "division": { "type": "string", "maxLength": 60 },
+        "district": { "type": "string", "maxLength": 60 },
+        "address": { "type": "string", "maxLength": 400 },
+        "tags": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "ordersCount": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "phone", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review with admin moderation and official reply.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 160 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "reply": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "approved", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "customerName", "rating", "comment", "status", "createdAt"]
+    },
+    "InventoryLog": {
+      "title": "InventoryLog",
+      "description": "Stock adjustment audit entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 160 },
+        "delta": { "type": "number" },
+        "previousStock": { "type": "number" },
+        "newStock": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 200 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "productName", "delta", "previousStock", "newStock", "reason", "actorEmail", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "actorRole": { "type": "string", "enum": ["owner", "manager", "staff"] },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
     },
     "UserProfile": {
       "title": "UserProfile",
@@ -217,14 +356,30 @@
     },
     "Admin": {
       "title": "Admin",
-      "description": "Authorized Elite Convocation store administrator.",
+      "description": "Authorized Elite Convocation admin with role-based access.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "maxLength": 128 },
         "email": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "manager", "staff"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "role", "active", "createdAt"]
+    },
+    "AdminInvite": {
+      "title": "AdminInvite",
+      "description": "Owner-issued admin invitation keyed by lowercase email.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "manager", "staff"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["uid", "email", "createdAt"]
+      "required": ["email", "name", "role", "createdAt"]
     }
   },
   "firestore": {
@@ -232,13 +387,17 @@
       "schema": { "$ref": "#/entities/Product" },
       "description": "Publicly readable catalog of convocation gowns, caps, stoles, and accessories."
     },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Product categories and collection ordering."
+    },
     "/universities/{universityId}": {
       "schema": { "$ref": "#/entities/University" },
-      "description": "Bangladeshi universities and official regalia color schemes."
+      "description": "Bangladeshi universities and official regalia palettes."
     },
     "/banners/{bannerId}": {
       "schema": { "$ref": "#/entities/Banner" },
-      "description": "Promotional and convocation season banners."
+      "description": "Hero slider slides with desktop/mobile imagery and schedule."
     },
     "/coupons/{couponCode}": {
       "schema": { "$ref": "#/entities/Coupon" },
@@ -246,11 +405,11 @@
     },
     "/settings/{settingId}": {
       "schema": { "$ref": "#/entities/StoreSettings" },
-      "description": "Storewide delivery fees and payment wallet settings."
+      "description": "Storewide delivery fees, MFS wallets, storefront settings, and adminBootstrap sentinel."
     },
     "/orders/{orderId}": {
       "schema": { "$ref": "#/entities/Order" },
-      "description": "Customer orders containing shipping PII; readable only by owner or admin."
+      "description": "Customer orders containing shipping PII; readable only by owner or admin staff."
     },
     "/orderTracking/{trackingKey}": {
       "schema": { "$ref": "#/entities/OrderTracking" },
@@ -258,19 +417,39 @@
     },
     "/bulkQuotes/{quoteId}": {
       "schema": { "$ref": "#/entities/BulkQuote" },
-      "description": "University and college institutional bulk order quote requests."
+      "description": "Institutional bulk order pipeline."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Admin customer CRM records."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer product reviews and store replies."
+    },
+    "/inventoryLogs/{logId}": {
+      "schema": { "$ref": "#/entities/InventoryLog" },
+      "description": "Stock adjustment history."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Admin activity audit trail."
     },
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Customer public/account summary."
+      "description": "Customer account summary."
     },
     "/users/{userId}/private/{docId}": {
       "schema": { "$ref": "#/entities/UserPrivateProfile" },
-      "description": "Isolated customer PII document."
+      "description": "Isolated customer PII."
     },
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/Admin" },
-      "description": "Admin role assignment registry."
+      "description": "Role-based admin registry."
+    },
+    "/adminInvites/{inviteEmail}": {
+      "schema": { "$ref": "#/entities/AdminInvite" },
+      "description": "Owner-issued invitations for manager and staff roles."
     }
   }
 }

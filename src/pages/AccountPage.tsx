@@ -152,14 +152,24 @@ export const AccountPage: React.FC = () => {
                 <div className="text-xs font-medium text-[#9E7822] mt-1">Store Administrator</div>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => void logoutUser()}
-              className="inline-flex items-center gap-2 px-4 py-2 border border-black/15 rounded-lg text-xs font-medium text-slate-700 hover:text-[#0B1B2B]"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>{t.account.signOut}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="px-4 py-2 bg-[#0B1B2B] text-white rounded-lg text-xs font-medium hover:bg-[#132A42]"
+                >
+                  Open Admin Panel
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={() => void logoutUser()}
+                className="inline-flex items-center gap-2 px-4 py-2 border border-black/15 rounded-lg text-xs font-medium text-slate-700 hover:text-[#0B1B2B]"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>{t.account.signOut}</span>
+              </button>
+            </div>
           </div>
 
           <form

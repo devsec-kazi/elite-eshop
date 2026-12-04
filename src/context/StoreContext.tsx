@@ -26,6 +26,7 @@ interface StoreContextValue {
   banners: Banner[];
   settings: StoreSettings;
   loadingCatalog: boolean;
+  reloadCatalog: () => Promise<void>;
   cart: CartItem[];
   cartCount: number;
   cartOpen: boolean;
@@ -146,47 +147,53 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => unsub();
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    async function loadCatalog() {
-      try {
-        const [prodSnap, uniSnap, bannerSnap, settingsSnap] = await Promise.all([
-          getDocs(query(collection(db, 'products'), orderBy('nameEn', 'asc'))),
-          getDocs(collection(db, 'universities')),
-          getDocs(collection(db, 'banners')),
-          getDoc(doc(db, 'settings', 'store')),
-        ]);
+  const loadCatalog = async () => {
+    try {
+      const [prodSnap, uniSnap, bannerSnap, settingsSnap] = await Promise.all([
+        getDocs(query(collection(db, 'products'), orderBy('nameEn', 'asc'))),
+        getDocs(collection(db, 'universities')),
+        getDocs(collection(db, 'banners')),
+        getDoc(doc(db, 'settings', 'store')),
+      ]);
 
-        if (!active) return;
-
-        if (!prodSnap.empty) {
-          setProducts(prodSnap.docs.map((d) => d.data() as Product));
-        }
-        if (!uniSnap.empty) {
-          setUniversities(uniSnap.docs.map((d) => d.data() as University));
-        }
-        if (!bannerSnap.empty) {
-          const loaded = bannerSnap.docs.map((d) => d.data() as Banner);
-          loaded.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
-          setBanners(loaded);
-        }
-        if (settingsSnap.exists()) {
-          setSettings(settingsSnap.data() as StoreSettings);
-        }
-      } catch (err) {
-        try {
-          handleFirestoreError(err, OperationType.LIST, 'products');
-        } catch {
-          // Preserve seeded fallback catalog on initial bootstrap
-        }
-      } finally {
-        if (active) setLoadingCatalog(false);
+      if (!prodSnap.empty) {
+        const allProds = prodSnap.docs.map((d) => d.data() as Product);
+        setProducts(allProds.filter((p) => p.active !== false));
       }
+      if (!uniSnap.empty) {
+        const allUnis = uniSnap.docs.map((d) => d.data() as University);
+        allUnis.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+        setUniversities(allUnis.filter((u) => u.active !== false));
+      }
+      if (!bannerSnap.empty) {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const loaded = bannerSnap.docs
+          .map((d) => d.data() as Banner)
+          .filter((b) => {
+            if (!b.active) return false;
+            if (b.startDate && b.startDate > todayIso) return false;
+            if (b.endDate && b.endDate < todayIso) return false;
+            return true;
+          });
+        loaded.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+        setBanners(loaded);
+      }
+      if (settingsSnap.exists()) {
+        setSettings((prev) => ({ ...prev, ...(settingsSnap.data() as StoreSettings) }));
+      }
+    } catch (err) {
+      try {
+        handleFirestoreError(err, OperationType.LIST, 'products');
+      } catch {
+        // Preserve seeded fallback catalog on initial bootstrap
+      }
+    } finally {
+      setLoadingCatalog(false);
     }
+  };
+
+  useEffect(() => {
     void loadCatalog();
-    return () => {
-      active = false;
-    };
   }, []);
 
   const addToCart = (item: CartItem, sourceEl?: HTMLElement | null) => {
@@ -251,6 +258,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     banners,
     settings,
     loadingCatalog,
+    reloadCatalog: loadCatalog,
     cart,
     cartCount,
     cartOpen,

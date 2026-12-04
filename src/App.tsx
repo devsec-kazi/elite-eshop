@@ -32,6 +32,9 @@ const OrderTrackingPage = lazy(() =>
 const AccountPage = lazy(() =>
   import('./pages/AccountPage').then((m) => ({ default: m.AccountPage }))
 );
+const AdminRouter = lazy(() =>
+  import('./admin/AdminRouter').then((m) => ({ default: m.AdminRouter }))
+);
 const AboutPage = lazy(() =>
   import('./pages/InfoPages').then((m) => ({ default: m.AboutPage }))
 );
@@ -105,24 +108,55 @@ const AnimatedRoutes: React.FC = () => {
   );
 };
 
+const AppShell: React.FC = () => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#f7f8fc] flex items-center justify-center p-6">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#d4af37] to-[#f5d77a] animate-pulse" />
+          </div>
+        }
+      >
+        <Routes>
+          <Route path="/admin/*" element={<AdminRouter />} />
+        </Routes>
+      </Suspense>
+    );
+  }
+
+  return (
+    <>
+      <FlyToCartOverlay />
+      <ToastBanner />
+      <div className="min-h-screen flex flex-col bg-white text-[#111827]">
+        <div className="print:hidden">
+          <Navbar />
+          <CartDrawerPreview />
+        </div>
+        <main className="flex-1">
+          <AnimatedRoutes />
+        </main>
+        <div className="print:hidden">
+          <Footer />
+          <MobileBottomNav />
+          <WhatsAppButton />
+        </div>
+      </div>
+    </>
+  );
+};
+
 export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <StoreProvider>
           <BrowserRouter>
-            <FlyToCartOverlay />
-            <ToastBanner />
-            <div className="min-h-screen flex flex-col bg-white text-[#111827]">
-              <Navbar />
-              <CartDrawerPreview />
-              <main className="flex-1">
-                <AnimatedRoutes />
-              </main>
-              <Footer />
-              <MobileBottomNav />
-              <WhatsAppButton />
-            </div>
+            <AppShell />
           </BrowserRouter>
         </StoreProvider>
       </MotionConfig>
