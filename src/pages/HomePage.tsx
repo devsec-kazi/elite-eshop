@@ -12,6 +12,7 @@ import {
 import { HeroSlider } from '../components/HeroSlider';
 import { ProductCard, ProductCardSkeleton } from '../components/ProductCard';
 import { ProductImage } from '../components/ProductImage';
+import { PartnerCarousel } from '../components/PartnerCarousel';
 import { SeoHead } from '../components/SeoHead';
 
 const CATEGORY_TILES = [
@@ -26,106 +27,67 @@ const CATEGORY_TILES = [
 export const HomePage: React.FC = () => {
   const { lang, products, loadingCatalog } = useStore();
   const t = getCopy(lang);
-
   const newArrivals = products.filter((p) => p.isNewArrival).slice(0, 4);
   const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 4);
-
   const fallbackArrivals = newArrivals.length >= 2 ? newArrivals : products.slice(0, 4);
   const fallbackBest = bestSellers.length >= 2 ? bestSellers : products.slice(4, 8);
 
   return (
-    <div>
+    <div className="bg-white">
       <SeoHead
         title={lang === 'bn' ? 'সমাবর্তন গাউন, ক্যাপ ও রেগালিয়া' : 'Academic Gowns, Caps & Regalia in Bangladesh'}
         description="Buy or rent tailored convocation gowns, mortarboards, hoods, and stoles across Bangladesh."
       />
-
-      {/* 1. Full-width Hero Slider directly below header */}
       <HeroSlider />
+      <PartnerCarousel />
 
-      {/* 2. Shop by Category: square image tiles with just the category name */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
-        <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#0B1B2B] mb-5">
-          {t.home.shopByCategory}
-        </h2>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4">
+      <section className="mx-auto max-w-7xl px-4 pb-6 pt-10 sm:px-6 lg:px-8">
+        <h2 className="mb-5 font-serif text-xl font-semibold text-[#54131e] sm:text-2xl">{t.home.shopByCategory}</h2>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-4">
           {CATEGORY_TILES.map((cat) => (
-            <Link
-              key={cat.key}
-              to={`/shop?category=${cat.key}`}
-              className="group flex flex-col items-center gap-2 text-center"
-            >
-              <div className="w-full aspect-square rounded-lg overflow-hidden bg-[#F4F4F5] border border-black/[0.08]">
-                <ProductImage
-                  src={cat.image}
-                  alt={lang === 'bn' ? cat.bn : cat.en}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
+            <Link key={cat.key} to={`/shop?category=${cat.key}`} className="group flex flex-col items-center gap-2 text-center">
+              <div className="aspect-square w-full overflow-hidden rounded-xl border border-[#eadde0] bg-[#fffafa]">
+                <ProductImage src={cat.image} alt={lang === 'bn' ? cat.bn : cat.en} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
               </div>
-              <span className="text-xs sm:text-sm font-medium text-[#0B1B2B] truncate max-w-full">
-                {lang === 'bn' ? cat.bn : cat.en}
-              </span>
+              <span className="max-w-full truncate text-xs font-medium text-[#54131e] sm:text-sm">{lang === 'bn' ? cat.bn : cat.en}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* 3. New Arrivals (2-per-row mobile, 3 tablet, 4 desktop) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#0B1B2B]">
-            {t.home.newArrivals}
-          </h2>
-          <Link to="/shop" className="text-xs sm:text-sm font-semibold text-[#9E7822] hover:underline">
-            {t.home.viewAll}
-          </Link>
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="font-serif text-xl font-semibold text-[#54131e] sm:text-2xl">{t.home.newArrivals}</h2>
+          <Link to="/shop" className="text-xs font-semibold text-[#7b1e2b] hover:underline sm:text-sm">{t.home.viewAll}</Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {loadingCatalog && products.length === 0
             ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
             : fallbackArrivals.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
       </section>
 
-      {/* 4. Best Sellers (2-per-row mobile, 3 tablet, 4 desktop) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#0B1B2B]">
-            {t.home.bestSellers}
-          </h2>
-          <Link to="/shop" className="text-xs sm:text-sm font-semibold text-[#9E7822] hover:underline">
-            {t.home.viewAll}
-          </Link>
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="font-serif text-xl font-semibold text-[#54131e] sm:text-2xl">{t.home.bestSellers}</h2>
+          <Link to="/shop" className="text-xs font-semibold text-[#7b1e2b] hover:underline sm:text-sm">{t.home.viewAll}</Link>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {loadingCatalog && products.length === 0
             ? Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)
             : fallbackBest.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
       </section>
 
-      {/* 5. One Slim Rent-vs-Buy Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4">
-        <div className="bg-[#0B1B2B] text-white rounded-lg p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <section className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-5 rounded-2xl bg-[#6f1725] p-6 text-white sm:flex-row sm:items-center sm:p-8">
           <div className="space-y-1">
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-white">
-              {t.home.rentBannerTitle}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300">{t.home.rentBannerSub}</p>
+            <h2 className="font-serif text-xl font-semibold text-white sm:text-2xl">{t.home.rentBannerTitle}</h2>
+            <p className="text-xs text-white/75 sm:text-sm">{t.home.rentBannerSub}</p>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <Link
-              to="/shop?mode=buy"
-              className="px-4 py-2.5 bg-white text-[#0B1B2B] text-xs sm:text-sm font-semibold rounded-lg hover:bg-[#F4F4F5] transition-colors whitespace-nowrap"
-            >
-              {t.home.rentBannerBuyCta}
-            </Link>
-            <Link
-              to="/shop?mode=rent"
-              className="px-4 py-2.5 bg-[#C59B38] text-[#0B1B2B] text-xs sm:text-sm font-semibold rounded-lg hover:bg-[#d6ad49] transition-colors whitespace-nowrap"
-            >
-              {t.home.rentBannerRentCta}
-            </Link>
+          <div className="flex shrink-0 items-center gap-3">
+            <Link to="/shop?mode=buy" className="whitespace-nowrap rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-[#54131e] transition-colors hover:bg-[#fff3f4] sm:text-sm">{t.home.rentBannerBuyCta}</Link>
+            <Link to="/shop?mode=rent" className="whitespace-nowrap rounded-lg border border-white/60 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/10 sm:text-sm">{t.home.rentBannerRentCta}</Link>
           </div>
         </div>
       </section>

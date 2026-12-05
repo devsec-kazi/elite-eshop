@@ -5,71 +5,45 @@
   --font-serif: "Playfair Display", "Noto Serif Bengali", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", "Anek Bangla", system-ui, -apple-system, sans-serif;
 
-  --color-navy-900: #0B1B2B;
-  --color-navy-800: #132A42;
-  --color-gold-600: #9E7822;
-  --color-gold-500: #C59B38;
+  --color-navy-900: #54131e;
+  --color-navy-800: #6f1725;
+  --color-gold-600: #7b1e2b;
+  --color-gold-500: #9c3d4b;
   --color-alabaster: #FFFFFF;
-  --color-stone-surface: #F4F4F5;
+  --color-stone-surface: #fffafa;
 }
 
 @media print {
-  body {
-    background: #ffffff !important;
-    color: #111827 !important;
-  }
-  .no-print {
-    display: none !important;
-  }
+  body { background: #ffffff !important; color: #111827 !important; }
+  .no-print { display: none !important; }
 }
 
 @layer base {
-  html,
-  body {
+  html, body {
     overflow-x: hidden;
     font-size: 16px;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
-
-  html[lang="bn"],
-  html[lang="bn"] body {
+  html[lang="bn"], html[lang="bn"] body {
     font-family: "Anek Bangla", "Plus Jakarta Sans", system-ui, sans-serif;
     line-height: 1.7;
   }
-
-  h1,
-  h2,
-  .font-display {
+  h1, h2, .font-display {
     font-family: "Playfair Display", "Noto Serif Bengali", Georgia, serif;
     letter-spacing: -0.02em;
   }
-
-  html[lang="bn"] h1,
-  html[lang="bn"] h2,
-  html[lang="bn"] .font-display {
+  html[lang="bn"] h1, html[lang="bn"] h2, html[lang="bn"] .font-display {
     font-family: "Noto Serif Bengali", "Playfair Display", Georgia, serif;
     letter-spacing: -0.01em;
     line-height: 1.35;
   }
-
-  :focus-visible {
-    outline: 2px solid #C59B38;
-    outline-offset: 2px;
-  }
+  :focus-visible { outline: 2px solid #7b1e2b; outline-offset: 2px; }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-.pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.bottom-safe-nav {
-  bottom: calc(3.5rem + env(safe-area-inset-bottom));
-}
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.bottom-safe-nav { bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
