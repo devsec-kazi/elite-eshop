@@ -21,7 +21,9 @@ import firebaseConfig from '../../firebase-applet-config.json';
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
-export const storage = getStorage(app);
+// Pass the configured bucket explicitly. This avoids Firebase resolving a different
+// default bucket when the project uses the newer *.firebasestorage.app hostname.
+export const storage = getStorage(app, `gs://${firebaseConfig.storageBucket}`);
 export const googleProvider = new GoogleAuthProvider();
 
 export enum OperationType {
