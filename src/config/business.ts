@@ -1,9 +1,3 @@
-/**
- * Elite Convocation — Centralized Business Configuration
- * Edit this single file to update contact numbers, showroom address,
- * mobile wallet merchant numbers, delivery fees, and company details.
- */
-
 export const BUSINESS_CONFIG = {
   brandName: 'Elite Convocation',
   brandNameBn: 'এলিট কনভোকেশন',
@@ -11,34 +5,19 @@ export const BUSINESS_CONFIG = {
   parentGroupBn: 'এলিট বিজনেস গ্রুপ',
   founder: 'Kazi Ashrafuzzaman',
   founderBn: 'কাজী আশরাফুজ্জামান',
-
-  // Contact & Showroom (Edit with your live numbers & address)
-  phone: '+880 1700-000000',
-  whatsappDigits: '8801700000000',
+  phone: '01830263019',
+  whatsappDigits: '8801830263019',
+  facebookUrl: 'https://www.facebook.com/eliteconvocation',
+  instagramUrl: 'https://www.instagram.com/eliteconvocation',
   email: 'hello@eliteconvocation.com',
   adminEmail: 'eliteconvocation@gmail.com',
   addressEn: 'House 24, Road 7, Dhanmondi, Dhaka 1205, Bangladesh',
   addressBn: 'বাড়ি ২৪, রোড ৭, ধানমন্ডি, ঢাকা ১২০৫, বাংলাদেশ',
   hoursEn: 'Saturday – Thursday · 10:00 AM – 8:00 PM',
   hoursBn: 'শনিবার – বৃহস্পতিবার · সকাল ১০:০০ – রাত ৮:০০',
-  mapEmbedUrl:
-    'https://www.google.com/maps?q=Dhanmondi,+Dhaka+1205,+Bangladesh&output=embed',
-
-  // Mobile Wallet Merchant Numbers (Edit with your live merchant/agent numbers)
-  payments: {
-    bkash: '01700-000001',
-    nagad: '01700-000002',
-    rocket: '01700-000003',
-  },
-
-  // Default Delivery Charges (in BDT)
-  delivery: {
-    dhakaFee: 80,
-    outsideDhakaFee: 150,
-    freeDeliveryThreshold: 5500,
-  },
-
-  // Clothing size choices; size 48 is the free size.
+  mapEmbedUrl: 'https://www.google.com/maps?q=Dhanmondi,+Dhaka+1205,+Bangladesh&output=embed',
+  payments: { bkash: '01700-000001', nagad: '01700-000002', rocket: '01700-000003' },
+  delivery: { dhakaFee: 80, outsideDhakaFee: 150, freeDeliveryThreshold: 5500 },
   sizeChart: [
     { size: '40', heightRange: '—', chest: '—', gownLength: '—' },
     { size: '42', heightRange: '—', chest: '—', gownLength: '—' },
@@ -48,18 +27,7 @@ export const BUSINESS_CONFIG = {
     { size: '50', heightRange: '—', chest: '—', gownLength: '—' },
     { size: '52', heightRange: '—', chest: '—', gownLength: '—' },
   ],
-
-  divisions: [
-    'Dhaka',
-    'Chattogram',
-    'Rajshahi',
-    'Sylhet',
-    'Khulna',
-    'Rangpur',
-    'Barishal',
-    'Mymensingh',
-  ],
-
+  divisions: ['Dhaka', 'Chattogram', 'Rajshahi', 'Sylhet', 'Khulna', 'Rangpur', 'Barishal', 'Mymensingh'],
   districts: [
     { name: 'Dhaka', bn: 'ঢাকা', division: 'Dhaka', isDhakaMetro: true },
     { name: 'Gazipur', bn: 'গাজীপুর', division: 'Dhaka', isDhakaMetro: false },
@@ -95,7 +63,7 @@ export const BUSINESS_CONFIG = {
     { name: 'Dinajpur', bn: 'দিনাজপুর', division: 'Rangpur', isDhakaMetro: false },
     { name: 'Barishal', bn: 'বরিশাল', division: 'Barishal', isDhakaMetro: false },
     { name: 'Patuakhali', bn: 'পটুয়াখালী', division: 'Barishal', isDhakaMetro: false },
-    { name: 'Mymensingh', bn: 'ময়মনসিংহ', division: 'Mymensingh', isDhakaMetro: false },
+    { name: 'Mymensingh', bn: 'ময়মনসিংh', division: 'Mymensingh', isDhakaMetro: false },
     { name: 'Jamalpur', bn: 'জামালপুর', division: 'Mymensingh', isDhakaMetro: false },
   ],
 } as const;
@@ -103,7 +71,4 @@ export const BUSINESS_CONFIG = {
 export function buildWhatsAppLink(message: string): string {
   return `https://wa.me/${BUSINESS_CONFIG.whatsappDigits}?text=${encodeURIComponent(message)}`;
 }
-
-export function formatBDT(amount: number): string {
-  return `৳${amount.toLocaleString('en-BD')}`;
-}
+export function formatBDT(amount: number): string { return `৳${amount.toLocaleString('en-BD')}`; }

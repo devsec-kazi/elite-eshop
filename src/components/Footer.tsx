@@ -1,102 +1,51 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Phone } from 'lucide-react';
+import { Facebook, Instagram, MessageCircle, Phone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { buildWhatsAppLink, BUSINESS_CONFIG } from '../config/business';
+import { BUSINESS_CONFIG } from '../config/business';
 import { getCopy } from '../i18n/translations';
 import { PWAInstallButton } from './PWAInstallButton';
+import { PartnerCarousel } from './PartnerCarousel';
 
 export const Footer: React.FC = () => {
-  const { lang } = useStore();
+  const { lang, settings } = useStore();
   const t = getCopy(lang);
+  const phone = settings.phone || BUSINESS_CONFIG.phone;
+  const whatsapp = settings.whatsapp || BUSINESS_CONFIG.whatsappDigits;
+  const waDigits = whatsapp.replace(/\D/g, '').replace(/^0/, '880');
+  const facebookUrl = settings.facebookUrl || BUSINESS_CONFIG.facebookUrl;
+  const instagramUrl = settings.instagramUrl || BUSINESS_CONFIG.instagramUrl;
+  const toFullUrl = (value: string) => value.startsWith('http') ? value : `https://${value}`;
+  const message = lang === 'bn' ? 'হ্যালো এলিট কনভোকেশন' : 'Hello Elite Convocation';
 
   return (
-    <footer className="bg-[#0B1B2B] text-white border-t border-white/10 mt-14 pb-20 md:pb-0">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <Link to="/" className="font-serif text-lg font-semibold tracking-tight text-white">
-            {BUSINESS_CONFIG.brandName}
-          </Link>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300">
-            <a
-              href={`tel:${BUSINESS_CONFIG.phone.replace(/\s+/g, '')}`}
-              className="inline-flex items-center gap-1.5 min-h-[44px] hover:text-white tabular-nums"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#C59B38]" aria-hidden="true" />
-              <span>{BUSINESS_CONFIG.phone}</span>
-            </a>
-            <a
-              href={buildWhatsAppLink('Hello Elite Convocation')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[44px] hover:text-white"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-[#C59B38]" aria-hidden="true" />
-              <span>{t.footer.whatsapp}</span>
-            </a>
+    <>
+      <PartnerCarousel />
+      <footer className="mt-0 border-t border-white/10 bg-[#0B1B2B] pb-20 text-white md:pb-0">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-7 px-4 py-9 sm:px-6 md:flex-row md:items-center lg:px-8">
+          <div className="space-y-2">
+            <Link to="/" className="font-serif text-lg font-semibold tracking-tight text-white">{settings.shopName || BUSINESS_CONFIG.brandName}</Link>
+            <div className="flex flex-wrap items-center gap-x-4 text-xs text-slate-300">
+              <a href={`tel:${phone.replace(/\s+/g, '')}`} className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white"><Phone className="h-4 w-4 text-[#C59B38]" />{phone}</a>
+              <a href={`https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1.5 hover:text-white"><MessageCircle className="h-4 w-4 text-[#25D366]" />WhatsApp</a>
+            </div>
+          </div>
+
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs font-medium text-slate-300" aria-label="Footer navigation">
+            {t.footer.links.map((link) => <Link key={link.to} to={link.to} className="inline-flex min-h-[40px] items-center whitespace-nowrap hover:text-white">{link.label}</Link>)}
+            <Link to="/admin" className="inline-flex min-h-[40px] items-center whitespace-nowrap text-[#C59B38] hover:text-white">Admin</Link>
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <PWAInstallButton />
+            <a href={toFullUrl(facebookUrl)} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 text-slate-300 transition hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white"><Facebook className="h-5 w-5" /></a>
+            <a href={toFullUrl(instagramUrl)} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 text-slate-300 transition hover:border-[#E1306C] hover:bg-gradient-to-br hover:from-[#FCAF45] hover:via-[#E1306C] hover:to-[#833AB4] hover:text-white"><Instagram className="h-5 w-5" /></a>
           </div>
         </div>
-
-        <nav
-          className="flex flex-wrap items-center gap-5 text-xs font-medium text-slate-300"
-          aria-label="Footer navigation"
-        >
-          {t.footer.links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="min-h-[44px] inline-flex items-center hover:text-white transition-colors whitespace-nowrap"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <Link
-            to="/admin"
-            className="min-h-[44px] inline-flex items-center text-[#C59B38] hover:text-white transition-colors whitespace-nowrap"
-          >
-            Admin
-          </Link>
-        </nav>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <PWAInstallButton />
-          <a
-            href="https://facebook.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Facebook"
-            className="w-11 h-11 rounded-lg border border-white/15 flex items-center justify-center text-slate-300 hover:text-white hover:border-white/40 transition-colors"
-          >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M13.5 9H16V6h-2.5C11.6 6 10 7.6 10 9.5V11H8v3h2v7h3v-7h2.3l.7-3H13v-1.5c0-.3.2-.5.5-.5z" />
-            </svg>
-          </a>
-          <a
-            href="https://instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-            className="w-11 h-11 rounded-lg border border-white/15 flex items-center justify-center text-slate-300 hover:text-white hover:border-white/40 transition-colors"
-          >
-            <svg className="w-4 h-4 stroke-current fill-none" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="5" />
-              <circle cx="12" cy="12" r="4" />
-              <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
-            </svg>
-          </a>
-          <a
-            href="https://linkedin.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="w-11 h-11 rounded-lg border border-white/15 flex items-center justify-center text-slate-300 hover:text-white hover:border-white/40 transition-colors"
-          >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6.5 8.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM5 10h3v9H5v-9zm5 0h2.8v1.3h.1c.4-.8 1.4-1.6 2.9-1.6 3.1 0 3.7 2 3.7 4.7V19h-3v-4c0-1 0-2.2-1.4-2.2-1.4 0-1.6 1.1-1.6 2.1V19h-3v-9z" />
-            </svg>
-          </a>
+        <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-slate-400">
+          © {new Date().getFullYear()} {settings.shopName || BUSINESS_CONFIG.brandName}. All rights reserved. · <span className="font-semibold text-[#f5d77a]">Powered by Elite Business Group</span>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 };
