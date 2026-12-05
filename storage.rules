@@ -24,7 +24,7 @@ service firebase.storage {
     match /products/{allPaths=**} {
       allow read: if true;
       allow write: if isManagerOrOwner() &&
-        request.resource.size < 2 * 1024 * 1024 &&
+        request.resource.size <= 1 * 1024 * 1024 &&
         request.resource.contentType.matches('image/.*');
     }
 

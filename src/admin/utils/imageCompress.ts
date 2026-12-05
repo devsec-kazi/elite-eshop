@@ -1,8 +1,7 @@
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { storage } from '../../lib/firebase';
 
-const MAX_BYTES = 1024 * 1024; // 1 MB maximum image size
-const MAX_INPUT_BYTES = 1024 * 1024;
+const MAX_BYTES = 1024 * 1024; // 1 MB maximum stored image size
 const MAX_DIMENSION = 1600;
 
 function loadImageElement(file: File): Promise<HTMLImageElement> {
@@ -37,7 +36,6 @@ export async function compressImageToWebP(
   onProgress?: (pct: number) => void
 ): Promise<{ blob: Blob; sizeBytes: number }> {
   if (!file.type.startsWith('image/')) throw new Error('Please select a valid image file.');
-  if (file.size > MAX_INPUT_BYTES) throw new Error('Image must be 1 MB or smaller.');
 
   onProgress?.(10);
   const img = await loadImageElement(file);
@@ -106,9 +104,13 @@ export async function uploadCompressedWebP(
       },
       (err) => reject(err),
       async () => {
-        const url = await getDownloadURL(task.snapshot.ref);
-        onProgress?.(100);
-        resolve({ url, sizeKB: Math.round(sizeBytes / 1024) });
+        try {
+          const url = await getDownloadURL(task.snapshot.ref);
+          onProgress?.(100);
+          resolve({ url, sizeKB: Math.ceil(sizeBytes / 1024) });
+        } catch (error) {
+          reject(error);
+        }
       }
     );
   });

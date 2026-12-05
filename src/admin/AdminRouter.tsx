@@ -16,6 +16,9 @@ const RentalsAdminPage = lazy(() =>
 const ProductsAdminPage = lazy(() =>
   import('./pages/ProductsAdminPage').then((m) => ({ default: m.ProductsAdminPage }))
 );
+const ProductImagesAdminPage = lazy(() =>
+  import('./pages/ProductImagesAdminPage').then((m) => ({ default: m.ProductImagesAdminPage }))
+);
 const ProductFormPage = lazy(() =>
   import('./pages/ProductFormPage').then((m) => ({ default: m.ProductFormPage }))
 );
@@ -130,6 +133,14 @@ const AdminGate: React.FC = () => {
           />
           <Route
             path="products"
+            element={
+              <RoleGuard module="products">
+                <ProductImagesAdminPage />
+              </RoleGuard>
+            }
+          />
+          <Route
+            path="products/list"
             element={
               <RoleGuard module="products">
                 <ProductsAdminPage />
