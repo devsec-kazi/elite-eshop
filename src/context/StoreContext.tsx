@@ -51,6 +51,21 @@ const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 const CART_STORAGE_KEY = 'elite_convocation_cart_v1';
 const LANG_STORAGE_KEY = 'elite_convocation_lang_v1';
 const WISHLIST_STORAGE_KEY = 'elite_convocation_wishlist_v1';
+const NUMERIC_CLOTHING_SIZES = ['40', '42', '44', '46', '48 (Free Size)', '50', '52'];
+
+function normalizeProduct(product: Product): Product {
+  const isClothing = ['gown', 'complete_set'].includes(product.category) ||
+    (product.sizes || []).some((size) => /^(XS|S|M|L|XL|XXL|XXXL)(\b|\s|\()/i.test(size));
+
+  return {
+    ...product,
+    sizes: isClothing ? NUMERIC_CLOTHING_SIZES : product.sizes,
+    allowBuy: true,
+    allowRent: false,
+    rentPrice: 0,
+    rentDeposit: 0,
+  };
+}
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<Language>(() => {
@@ -58,7 +73,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return saved === 'bn' ? 'bn' : 'en';
   });
 
-  const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
+  const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS.map(normalizeProduct));
   const [universities, setUniversities] = useState<University[]>(SEED_UNIVERSITIES);
   const [banners, setBanners] = useState<Banner[]>(SEED_BANNERS);
   const [settings, setSettings] = useState<StoreSettings>(SEED_SETTINGS);
@@ -67,7 +82,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const raw = localStorage.getItem(CART_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
+      const saved = raw ? (JSON.parse(raw) as CartItem[]) : [];
+      return saved.filter((item) => item.mode !== 'rent').map((item) => ({
+        ...item,
+        mode: 'buy',
+        depositPerUnit: 0,
+        rentalEventDate: undefined,
+      }));
     } catch {
       return [];
     }
@@ -157,7 +178,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       ]);
 
       if (!prodSnap.empty) {
-        const allProds = prodSnap.docs.map((d) => d.data() as Product);
+        const allProds = prodSnap.docs.map((d) => normalizeProduct(d.data() as Product));
         setProducts(allProds.filter((p) => p.active !== false));
       }
       if (!uniSnap.empty) {
@@ -197,12 +218,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const addToCart = (item: CartItem, sourceEl?: HTMLElement | null) => {
+    const product = products.find((entry) => entry.id === item.productId);
+    const safeItem: CartItem = {
+      ...item,
+      mode: 'buy',
+      unitPrice: product?.buyPrice ?? item.unitPrice,
+      depositPerUnit: 0,
+      rentalEventDate: undefined,
+      cartKey: `${item.productId}_buy_${item.colorNameEn}_${item.size}_${item.customEmbroideryText || ''}`,
+    };
+
     if (sourceEl) {
       const rect = sourceEl.getBoundingClientRect();
       const flyId = Date.now();
       setFlyItem({
         id: flyId,
-        image: item.image,
+        image: safeItem.image,
         fromRect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
       });
       window.setTimeout(() => {
@@ -214,13 +245,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     setCart((prev) => {
-      const idx = prev.findIndex((c) => c.cartKey === item.cartKey);
+      const idx = prev.findIndex((c) => c.cartKey === safeItem.cartKey);
       if (idx >= 0) {
         const updated = [...prev];
-        updated[idx] = { ...updated[idx], quantity: updated[idx].quantity + item.quantity };
+        updated[idx] = { ...updated[idx], quantity: updated[idx].quantity + safeItem.quantity };
         return updated;
       }
-      return [...prev, item];
+      return [...prev, safeItem];
     });
   };
 

@@ -38,14 +38,15 @@ export const BUSINESS_CONFIG = {
     freeDeliveryThreshold: 5500,
   },
 
-  // Size Chart (Standard Bangladeshi Academic Sizing)
+  // Clothing size choices; size 48 is the free size.
   sizeChart: [
-    { size: 'XS', heightRange: '4\'10" – 5\'2" (147–157 cm)', chest: '34" – 36"', gownLength: '42"' },
-    { size: 'S', heightRange: '5\'3" – 5\'5" (160–165 cm)', chest: '36" – 38"', gownLength: '45"' },
-    { size: 'M', heightRange: '5\'6" – 5\'8" (168–173 cm)', chest: '38" – 41"', gownLength: '48"' },
-    { size: 'L', heightRange: '5\'9" – 5\'11" (175–180 cm)', chest: '42" – 44"', gownLength: '51"' },
-    { size: 'XL', heightRange: '6\'0" – 6\'2" (183–188 cm)', chest: '45" – 48"', gownLength: '54"' },
-    { size: 'XXL', heightRange: '6\'3"+ (190 cm+)', chest: '49" – 52"', gownLength: '56"' },
+    { size: '40', heightRange: '—', chest: '—', gownLength: '—' },
+    { size: '42', heightRange: '—', chest: '—', gownLength: '—' },
+    { size: '44', heightRange: '—', chest: '—', gownLength: '—' },
+    { size: '46', heightRange: '—', chest: '—', gownLength: '—' },
+    { size: '48 (Free Size)', heightRange: 'Free size', chest: '—', gownLength: '—' },
+    { size: '50', heightRange: '—', chest: '—', gownLength: '—' },
+    { size: '52', heightRange: '—', chest: '—', gownLength: '—' },
   ],
 
   divisions: [

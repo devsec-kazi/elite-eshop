@@ -1,7 +1,8 @@
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { storage } from '../../lib/firebase';
 
-const MAX_BYTES = 300 * 1024; // 300 KB
+const MAX_BYTES = 1024 * 1024; // 1 MB maximum image size
+const MAX_INPUT_BYTES = 1024 * 1024;
 const MAX_DIMENSION = 1600;
 
 function loadImageElement(file: File): Promise<HTMLImageElement> {
@@ -35,6 +36,9 @@ export async function compressImageToWebP(
   file: File,
   onProgress?: (pct: number) => void
 ): Promise<{ blob: Blob; sizeBytes: number }> {
+  if (!file.type.startsWith('image/')) throw new Error('Please select a valid image file.');
+  if (file.size > MAX_INPUT_BYTES) throw new Error('Image must be 1 MB or smaller.');
+
   onProgress?.(10);
   const img = await loadImageElement(file);
   onProgress?.(28);
@@ -55,22 +59,23 @@ export async function compressImageToWebP(
   if (!ctx) throw new Error('Canvas 2D context unavailable.');
   ctx.drawImage(img, 0, 0, width, height);
 
-  let quality = 0.86;
+  let quality = 0.9;
   let blob = await canvasToWebP(canvas, quality);
   onProgress?.(45);
 
-  while (blob.size > MAX_BYTES && quality > 0.35) {
-    quality -= 0.12;
-    blob = await canvasToWebP(canvas, Math.max(0.3, quality));
+  while (blob.size > MAX_BYTES && quality > 0.3) {
+    quality = Math.max(0.3, quality - 0.1);
+    blob = await canvasToWebP(canvas, quality);
   }
 
-  // If still > 300KB, downscale dimensions 25%
-  if (blob.size > MAX_BYTES) {
-    canvas.width = Math.max(400, Math.round(canvas.width * 0.72));
-    canvas.height = Math.max(400, Math.round(canvas.height * 0.72));
+  while (blob.size > MAX_BYTES && canvas.width > 320 && canvas.height > 320) {
+    canvas.width = Math.max(320, Math.round(canvas.width * 0.8));
+    canvas.height = Math.max(320, Math.round(canvas.height * 0.8));
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    blob = await canvasToWebP(canvas, 0.72);
+    blob = await canvasToWebP(canvas, 0.3);
   }
+
+  if (blob.size > MAX_BYTES) throw new Error('Could not compress this image to 1 MB or smaller.');
 
   onProgress?.(60);
   return { blob, sizeBytes: blob.size };
