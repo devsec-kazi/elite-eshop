@@ -1,3 +1,4 @@
+import { FirebaseError } from 'firebase/app';
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { storage } from '../../lib/firebase';
 
@@ -79,6 +80,34 @@ export async function compressImageToWebP(
   return { blob, sizeBytes: blob.size };
 }
 
+function getUploadErrorMessage(error: unknown): string {
+  const code = error instanceof FirebaseError ? error.code : '';
+  const serverResponse = error instanceof FirebaseError ? error.serverResponse : undefined;
+  const detail = typeof serverResponse === 'string' && serverResponse.trim()
+    ? ` Server: ${serverResponse.trim().slice(0, 240)}`
+    : '';
+
+  switch (code) {
+    case 'storage/unauthorized':
+      return 'Upload permission denied. Sign in with an active owner/manager account, then publish the current Firebase Storage rules.';
+    case 'storage/unauthenticated':
+      return 'Your admin session has expired. Sign in again and retry the upload.';
+    case 'storage/bucket-not-found':
+    case 'storage/project-not-found':
+      return 'Firebase Storage bucket was not found. Check that Storage is enabled in the configured Firebase project and that its bucket name matches firebase-applet-config.json.';
+    case 'storage/quota-exceeded':
+      return 'Firebase Storage quota has been exceeded. Check the Firebase/Google Cloud billing and Storage quota.';
+    case 'storage/retry-limit-exceeded':
+      return 'The upload could not reach Firebase Storage. Check your internet connection, browser extensions, and Storage CORS/network access, then retry.';
+    case 'storage/canceled':
+      return 'The upload was cancelled. Please try again.';
+    default: {
+      const message = error instanceof Error ? error.message : 'Unknown Firebase Storage error.';
+      return `Image upload failed${code ? ` (${code})` : ''}: ${message}${detail}`;
+    }
+  }
+}
+
 export async function uploadCompressedWebP(
   file: File,
   folder: 'products' | 'banners' | 'categories' | 'universities' | 'branding',
@@ -102,14 +131,14 @@ export async function uploadCompressedWebP(
           onProgress?.(Math.min(99, 60 + uploadPct));
         }
       },
-      (err) => reject(err),
+      (error) => reject(new Error(getUploadErrorMessage(error))),
       async () => {
         try {
           const url = await getDownloadURL(task.snapshot.ref);
           onProgress?.(100);
           resolve({ url, sizeKB: Math.ceil(sizeBytes / 1024) });
         } catch (error) {
-          reject(error);
+          reject(new Error(getUploadErrorMessage(error)));
         }
       }
     );
